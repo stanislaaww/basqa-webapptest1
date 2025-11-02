@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BASQA Каталог</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--tg-theme-bg-color, #000000);
+            color: var(--tg-theme-text-color, #ffffff);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 🎥 Анимированный фон (GIF) */
+        .background-gif {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            opacity: 0.25; /* затемнение, чтобы текст был читаем */
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .catalog {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .product {
+            display: flex;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            background-color: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(4px);
+        }
+
+        .product-image {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            flex: 1;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--tg-theme-text-color, #ffffff);
+        }
+
+        .product-price {
+            font-size: 16px;
+            color: var(--tg-theme-hint-color, #aaaaaa);
+            margin-bottom: 10px;
+        }
+
+        .add-to-cart {
+            background-color: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .add-to-cart:hover {
+            opacity: 0.9;
+        }
+
+        .slider-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slider {
+            display: flex;
+            transition: transform 0.3s ease;
+        }
+
+        .slide {
+            min-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .slider-nav {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+            gap: 10px;
+        }
+
+        .slider-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--tg-theme-hint-color, #999999);
+            cursor: pointer;
+        }
+
+        .slider-dot.active {
+            background-color: var(--tg-theme-button-color, #2481cc);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            background-color: var(--tg-theme-secondary-bg-color, #333333);
+            border: 1px solid var(--tg-theme-hint-color, #777777);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .quantity {
+            margin: 0 10px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 🎬 Анимированный фон -->
+    <img src="https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUybG8zMnd3cXZ0bnJjczdoaXM5aWZ1OWZqc250YjU3bDgxMnhjMWN0MyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/kE1kFd2yta1rO/200w.gif" alt="background" class="background-gif">
+
+    <div class="container">
+        <div class="header">
+            <h1>BASQA</h1>
+            <p>PRE ORDER BASQA CLUB</p>
+        </div>
+        
+        <div class="slider-container">
+            <div class="slider" id="productSlider">
+                <!-- Товары будут добавлены через JavaScript -->
+            </div>
+            <div class="slider-nav" id="sliderNav">
+                <!-- Точки навигации будут добавлены через JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Товары
+        const products = [
+            {id: 1, name: "Худи BASQA Classic", price: 25000, image_url: "https://optim.tildacdn.pro/stor3730-6432-4435-a136-353030376535/-/format/webp/18125365.png.webp"},
+            {id: 2, name: "Футболка BASQA Logo", price: 12000, image_url: "https://example.com/tshirt.jpg"},
+            {id: 3, name: "Бомбер BASQA Urban", price: 35000, image_url: "https://example.com/bomber.jpg"},
+            {id: 4, name: "Кепка BASQA", price: 8000, image_url: "https://example.com/cap.jpg"},
+            {id: 5, name: "Штаны BASQA Comfort", price: 22000, image_url: "https://example.com/pants.jpg"}
+        ];
+
+        // Слайдер
+        const slider = document.getElementById('productSlider');
+        const sliderNav = document.getElementById('sliderNav');
+        let currentSlide = 0;
+
+        products.forEach((product, index) => {
+            const slide = document.createElement('div');
+            slide.className = 'slide';
+
+            const productEl = document.createElement('div');
+            productEl.className = 'product';
+
+            const img = document.createElement('img');
+            img.className = 'product-image';
+            img.src = product.image_url;
+            img.alt = product.name;
+
+            const info = document.createElement('div');
+            info.className = 'product-info';
+
+            const name = document.createElement('div');
+            name.className = 'product-name';
+            name.textContent = product.name;
+
+            const price = document.createElement('div');
+            price.className = 'product-price';
+            price.textContent = `${product.price} ₸`;
+
+            const quantityControl = document.createElement('div');
+            quantityControl.className = 'quantity-control';
+
+            const minusBtn = document.createElement('div');
+            minusBtn.className = 'quantity-btn';
+            minusBtn.textContent = '-';
+
+            const quantityEl = document.createElement('div');
+            quantityEl.className = 'quantity';
+            quantityEl.textContent = '1';
+
+            const plusBtn = document.createElement('div');
+            plusBtn.className = 'quantity-btn';
+            plusBtn.textContent = '+';
+
+            const addToCartBtn = document.createElement('button');
+            addToCartBtn.className = 'add-to-cart';
+            addToCartBtn.textContent = 'Добавить в корзину';
+
+            let quantity = 1;
+
+            minusBtn.addEventListener('click', () => {
+                if (quantity > 1) {
+                    quantity--;
+                    quantityEl.textContent = quantity;
+                }
+            });
+
+            plusBtn.addEventListener('click', () => {
+                quantity++;
+                quantityEl.textContent = quantity;
+            });
+
+            addToCartBtn.addEventListener('click', () => {
+                tg.sendData(JSON.stringify({
+                    action: 'add_to_cart',
+                    product_id: product.id,
+                    quantity: quantity
+                }));
+
+                tg.showPopup({
+                    title: 'Товар добавлен',
+                    message: `${product.name} добавлен в корзину (${quantity} шт.)`,
+                    buttons: [{type: 'ok'}]
+                });
+            });
+
+            quantityControl.appendChild(minusBtn);
+            quantityControl.appendChild(quantityEl);
+            quantityControl.appendChild(plusBtn);
+
+            info.appendChild(name);
+            info.appendChild(price);
+            info.appendChild(quantityControl);
+            info.appendChild(addToCartBtn);
+
+            productEl.appendChild(img);
+            productEl.appendChild(info);
+
+            slide.appendChild(productEl);
+            slider.appendChild(slide);
+
+            const dot = document.createElement('div');
+            dot.className = 'slider-dot';
+            if (index === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => {
+                goToSlide(index);
+            });
+            sliderNav.appendChild(dot);
+        });
+
+        function goToSlide(index) {
+            slider.style.transform = `translateX(-${index * 100}%)`;
+            const dots = document.querySelectorAll('.slider-dot');
+            dots.forEach((dot, i) => {
+                if (i === index) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+            currentSlide = index;
+        }
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        slider.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        slider.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const diff = touchStartX - touchEndX;
+            const threshold = 50;
+            if (diff > threshold && currentSlide < products.length - 1) {
+                goToSlide(currentSlide + 1);
+            } else if (diff < -threshold && currentSlide > 0) {
+                goToSlide(currentSlide - 1);
+            }
+        }
+
+        tg.ready();
+    </script>
+</body>
+</html>
